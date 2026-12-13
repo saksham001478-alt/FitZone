@@ -1,14 +1,31 @@
 // CustomerDashboard.jsx — Personalized customer dashboard overview
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { StatCard } from '../../components/StatCard';
+import { fetchDailyTip } from '../../api/fitzoneApi';
 
 export default function CustomerDashboard() {
   const { user } = useAuth();
   const [attendance] = useLocalStorage('attendance', {});
   const [fitnessData] = useLocalStorage('fitnessData', {});
+  const [dailyTip, setDailyTip] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchDailyTip().then((data) => {
+      if (active) setDailyTip(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleRefreshTip = async () => {
+    const data = await fetchDailyTip(true);
+    setDailyTip(data);
+  };
 
   // Calculate consecutive attendance streak
   const streak = useMemo(() => {
@@ -112,6 +129,33 @@ export default function CustomerDashboard() {
           subtitle={user?.goal ? user.goal.replace('-', ' ') : 'General Fitness'}
         />
       </div>
+
+      {/* Daily Fitness Tip (from FitZone Mini API) */}
+      {dailyTip && (
+        <div
+          className="card"
+          style={{
+            marginBottom: '24px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '16px',
+            flexWrap: 'wrap',
+            borderLeft: '4px solid var(--accent)'
+          }}
+        >
+          <div style={{ flex: 1, minWidth: '220px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+              <span className="badge badge-standard">💡 {dailyTip.category} Tip</span>
+              <small style={{ color: 'var(--text-secondary)' }}>{dailyTip.source}</small>
+            </div>
+            <p style={{ margin: 0, fontSize: '0.95rem', lineHeight: 1.5 }}>{dailyTip.tip}</p>
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={handleRefreshTip}>
+            ↻ New Tip
+          </button>
+        </div>
+      )}
 
       {/* Quick Actions */}
       <div style={{ marginBottom: '28px' }}>

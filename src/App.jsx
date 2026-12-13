@@ -1,39 +1,43 @@
-// App.jsx — Routes with role-based layouts and protected routes
+// App.jsx — Routes with lazy loading, role-based layouts, and protected routes
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import AdminLayout from './components/AdminLayout';
-import CustomerLayout from './components/CustomerLayout';
 import { Toast } from './components/Toast';
+import { LoadingSpinner } from './components/LoadingSpinner';
 
-// Auth Pages
-import Login from './pages/Login';
-import Register from './pages/Register';
-import NotFound from './pages/NotFound';
+// Layouts (lazy loaded)
+const AdminLayout = lazy(() => import('./components/AdminLayout'));
+const CustomerLayout = lazy(() => import('./components/CustomerLayout'));
 
-// Admin Pages
-import AdminDashboard from './pages/admin/AdminDashboard';
-import MemberList from './pages/admin/MemberList';
-import MemberDetail from './pages/admin/MemberDetail';
-import MembershipPlans from './pages/admin/MembershipPlans';
-import AttendanceTracker from './pages/admin/AttendanceTracker';
-import AdminDietPlans from './pages/admin/DietPlans';
-import FitnessTracker from './pages/admin/FitnessTracker';
-import ProgressChart from './pages/admin/ProgressChart';
-import ManageShop from './pages/admin/ManageShop';
-import AdminSettings from './pages/admin/AdminSettings';
+// Auth Pages (lazy loaded)
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
-// Customer Pages
-import CustomerDashboard from './pages/customer/CustomerDashboard';
-import MyProfile from './pages/customer/MyProfile';
-import MyAttendance from './pages/customer/MyAttendance';
-import MyPlan from './pages/customer/MyPlan';
-import CustomerDiet from './pages/customer/CustomerDiet';
-import MyFitness from './pages/customer/MyFitness';
-import Shop from './pages/customer/Shop';
-import Cart from './pages/customer/Cart';
-import Contact from './pages/customer/Contact';
-import CustomerSettings from './pages/customer/CustomerSettings';
+// Admin Pages (lazy loaded)
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const MemberList = lazy(() => import('./pages/admin/MemberList'));
+const MemberDetail = lazy(() => import('./pages/admin/MemberDetail'));
+const MembershipPlans = lazy(() => import('./pages/admin/MembershipPlans'));
+const AttendanceTracker = lazy(() => import('./pages/admin/AttendanceTracker'));
+const AdminDietPlans = lazy(() => import('./pages/admin/DietPlans'));
+const FitnessTracker = lazy(() => import('./pages/admin/FitnessTracker'));
+const ProgressChart = lazy(() => import('./pages/admin/ProgressChart'));
+const ManageShop = lazy(() => import('./pages/admin/ManageShop'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
+
+// Customer Pages (lazy loaded)
+const CustomerDashboard = lazy(() => import('./pages/customer/CustomerDashboard'));
+const MyProfile = lazy(() => import('./pages/customer/MyProfile'));
+const MyAttendance = lazy(() => import('./pages/customer/MyAttendance'));
+const MyPlan = lazy(() => import('./pages/customer/MyPlan'));
+const CustomerDiet = lazy(() => import('./pages/customer/CustomerDiet'));
+const MyFitness = lazy(() => import('./pages/customer/MyFitness'));
+const Shop = lazy(() => import('./pages/customer/Shop'));
+const Cart = lazy(() => import('./pages/customer/Cart'));
+const Contact = lazy(() => import('./pages/customer/Contact'));
+const CustomerSettings = lazy(() => import('./pages/customer/CustomerSettings'));
 
 import './App.css';
 
@@ -49,7 +53,8 @@ function App() {
   return (
     <>
       <Toast />
-      <Routes>
+      <Suspense fallback={<LoadingSpinner message="Loading page..." />}>
+        <Routes>
         {/* Public Routes */}
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<Login />} />
@@ -103,7 +108,8 @@ function App() {
 
         {/* 404 */}
         <Route path="*" element={<NotFound />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </>
   );
 }
